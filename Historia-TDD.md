@@ -6,7 +6,7 @@ El README documenta paso a paso las **iteraciones 1 y 2** (camino feliz y person
 
 ## Iteración 3 — id no positivo (R2)
 
-### 🔴 Red
+### Red
 
 Se agregaron dos pruebas a `RegistryTest`:
 
@@ -28,7 +28,7 @@ void shouldRejectWhenIdIsNegative() {
 
 Al ejecutar `mvn test`, ambas fallan: el `Registry` de la iteración 2 devuelve `VALID` para cualquier id, porque nunca lo valida. Documentado como **Defecto 01** en [`defectos.md`](../blob/main/defectos.md).
 
-### 🟢 Green
+### Green
 
 Implementación mínima: una guarda adicional, evaluada **antes** que la de `alive` (así lo exige el orden R1→R7 del README):
 
@@ -38,7 +38,7 @@ if (p.getId() < 1) {
 }
 ```
 
-### 🔵 Refactor
+### Refactor
 
 Se extrajo el literal `1` a una constante con nombre, para que la regla se lea como especificación:
 
@@ -56,7 +56,7 @@ Las pruebas siguen en verde.
 
 ## Iteración 4 — edad biológicamente imposible (R4)
 
-### 🔴 Red
+### Red
 
 ```java
 @Test
@@ -69,7 +69,7 @@ void shouldRejectInvalidAgeUnderZero() {
 
 Esta prueba **no compila**: `RegisterResult.INVALID_AGE` todavía no existe. Un error de compilación también cuenta como rojo — es la señal de que el dominio necesita crecer (mismo patrón que la iteración 2 del README con `DEAD`).
 
-### 🟢 Green
+### Green
 
 Primero se agrega la constante que la prueba exige:
 
@@ -87,7 +87,7 @@ if (p.getAge() < 0 || p.getAge() > 120) {
 
 Se agrega también la prueba del borde superior (`shouldRejectInvalidAgeOver120`, edad 121) y la del límite válido (`shouldAcceptMaxAge120`, edad 120) para fijar exactamente dónde está la frontera.
 
-### 🔵 Refactor
+### Refactor
 
 Se extraen los límites a constantes:
 
@@ -106,7 +106,7 @@ Documentado como **Defecto 02** en `defectos.md`.
 
 ## Iteración 5 — mayoría de edad (R5)
 
-### 🔴 Red
+### Red
 
 ```java
 @Test
@@ -119,7 +119,7 @@ void shouldRejectUnderageAt17() {
 
 Falla: la iteración anterior solo descarta edades *imposibles* (`<0` o `>120`); 17 años es una edad válida biológicamente, así que cae directo en `VALID`. Documentado como **Defecto 03**.
 
-### 🟢 Green
+### Green
 
 ```java
 public enum RegisterResult { VALID, DUPLICATED, INVALID, DEAD, UNDERAGE, INVALID_AGE }
@@ -133,7 +133,7 @@ if (p.getAge() < 18) {
 
 Se agrega `shouldAcceptAdultAt18` para fijar el otro lado del borde (18 años → `VALID`).
 
-### 🔵 Refactor
+### Refactor
 
 ```java
 static final int MIN_VOTING_AGE = 18;
@@ -149,7 +149,7 @@ Refactor adicional: se reordenan visualmente los `if` para que coincidan exactam
 
 ## Iteración 6 — duplicados (R6)
 
-### 🔴 Red
+### Red
 
 ```java
 @Test
@@ -167,7 +167,7 @@ void shouldRejectDuplicatedId() {
 
 Falla: `Registry` no tiene memoria de qué ids ya se registraron, así que la segunda persona también obtiene `VALID`. Documentado como **Defecto 04**.
 
-### 🟢 Green
+### Green
 
 ```java
 private final Set<Integer> registeredIds = new HashSet<>();
@@ -179,7 +179,7 @@ registeredIds.add(p.getId());
 return RegisterResult.VALID;
 ```
 
-### 🔵 Refactor
+### Refactor
 
 Aquí el refactor más importante **no fue sobre el código de producción sino sobre el diseño de las pruebas**: al volver `Registry` un objeto con estado, dos pruebas que compartieran la misma instancia contaminarían sus resultados según el orden de ejecución. El `@BeforeEach` heredado de la iteración 2 (`registry = new Registry();`) ya resuelve esto — cada prueba recibe una instancia limpia — pero solo al llegar a esta iteración se vuelve evidente *por qué* ese refactor de la iteración 2 no era opcional.
 
